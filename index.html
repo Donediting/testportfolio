@@ -9,7 +9,7 @@
 <script>document.documentElement.classList.replace('no-js','js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -188,17 +188,25 @@
     </div>
 
     <form class="card form reveal js-form" novalidate>
-      <h3>Demandez un devis</h3>
+      <div class="form__head">
+        <span class="form__kicker">DEMANDE DE DEVIS</span>
+        <span class="legend-req"><b>*</b> Champs obligatoires</span>
+      </div>
+      <label class="field">
+        <span>Nom ou entreprise <b>*</b></span>
+        <input type="text" name="nom" required placeholder="Votre nom ou celui de votre entreprise" autocomplete="name">
+        <em class="err">Indiquez votre nom ou celui de votre entreprise.</em>
+      </label>
       <div class="row">
         <label class="field">
-          <span>Nom ou entreprise <b>*</b></span>
-          <input type="text" name="nom" required placeholder="Ex. : Studio Horizon" autocomplete="name">
-          <em class="err">Indiquez votre nom ou celui de votre entreprise.</em>
+          <span>E-mail <b>*</b></span>
+          <input type="email" name="email" required placeholder="vous@exemple.com" autocomplete="email">
+          <em class="err">Indiquez une adresse e-mail valide.</em>
         </label>
         <label class="field">
-          <span>WhatsApp ou e-mail <b>*</b></span>
-          <input type="text" name="contact" required placeholder="Pour vous répondre">
-          <em class="err">Indiquez un numéro WhatsApp ou une adresse e-mail.</em>
+          <span>WhatsApp <b>*</b></span>
+          <input type="tel" name="whatsapp" required placeholder="+229 …" autocomplete="tel">
+          <em class="err">Indiquez votre numéro WhatsApp.</em>
         </label>
       </div>
       <div class="row">
@@ -207,12 +215,15 @@
           <select name="type" required class="js-types"><option value="">Choisissez un type</option></select>
           <em class="err">Choisissez le type de vidéo.</em>
         </label>
-        <label class="field field--sm"><span>Délai souhaité</span><input type="text" name="delai" placeholder="Ex. : dans 2 semaines"></label>
-        <label class="field field--sm"><span>Budget (facultatif)</span><input type="text" name="budget" placeholder="Votre budget approximatif"></label>
+        <label class="field"><span>Budget estimé <i class="opt">(facultatif)</i></span><input type="text" name="budget" placeholder="Ex. : 100 000 FCFA"></label>
       </div>
-      <label class="field"><span>Décrivez votre projet</span><textarea name="projet" rows="3" placeholder="Durée de la vidéo, style voulu, liens d'exemple…"></textarea></label>
-      <p class="legend-req"><b>*</b> Champs obligatoires</p>
-      <button type="submit" class="btn">Envoyer ma demande de devis</button>
+      <label class="field"><span>Date souhaitée <i class="opt">(facultatif)</i></span><input type="date" name="date"></label>
+      <label class="field"><span>Votre projet</span><textarea name="projet" rows="4" placeholder="Décrivez l'idée, la durée de la vidéo, le style voulu, vos références…"></textarea></label>
+      <button type="submit" class="btn js-submit">Envoyer ma demande de devis</button>
+      <div class="notice js-notice" role="status" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>
+        <div><strong>Votre demande a bien été reçue.</strong><span>Merci pour votre confiance. J'étudie votre projet et je reviens vers vous très prochainement. Un e-mail de confirmation vient de vous être envoyé.</span></div>
+      </div>
       <p class="form__status js-status" role="status"></p>
     </form>
   </section>
