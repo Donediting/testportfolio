@@ -218,32 +218,60 @@
     ft.textContent = open ? 'Voir toutes les questions' : 'Voir moins';
   });
 
-  /* ---------- Formulaire de devis → WhatsApp ---------- */
+  /* ---------- Formulaire de devis → e-mail (FormSubmit) + confirmation ---------- */
   var types = $('.js-types');
   S.typesVideo.forEach(function (t) { var o = document.createElement('option'); o.textContent = t; types.appendChild(o); });
   var form = $('.js-form');
   var status = $('.js-status');
+  var notice = $('.js-notice');
+  var submitBtn = $('.js-submit');
+  var isEmail = function (x) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x); };
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var bad = [];
-    ['nom', 'contact', 'type'].forEach(function (n) {
+    ['nom', 'email', 'whatsapp', 'type'].forEach(function (n) {
       var el = form.elements[n];
-      var field = el.closest('.field');
-      var empty = !String(el.value).trim();
-      field.classList.toggle('is-invalid', empty);
-      if (empty) bad.push(el);
+      var val = String(el.value).trim();
+      var wrong = !val || (n === 'email' && !isEmail(val));
+      el.closest('.field').classList.toggle('is-invalid', wrong);
+      if (wrong) bad.push(el);
     });
     if (bad.length) { bad[0].focus(); status.textContent = ''; return; }
     var v = function (n) { return String(form.elements[n].value).trim(); };
-    var msg = 'Bonjour Dieudonné, je souhaite un devis.\n\n' +
-      'Nom / entreprise : ' + v('nom') + '\n' +
-      'Contact : ' + v('contact') + '\n' +
-      'Type de vidéo : ' + v('type') + '\n' +
-      (v('delai') ? 'Délai souhaité : ' + v('delai') + '\n' : '') +
-      (v('budget') ? 'Budget : ' + v('budget') + '\n' : '') +
-      (v('projet') ? '\nProjet :\n' + v('projet') : '');
-    window.open('https://wa.me/' + c.whatsappNumero + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-    status.textContent = 'Votre demande s’ouvre dans WhatsApp : il ne vous reste qu’à l’envoyer.';
+    var data = {
+      'Nom ou entreprise': v('nom'),
+      'email': v('email'),
+      'WhatsApp': v('whatsapp'),
+      'Type de vidéo': v('type'),
+      'Budget estimé': v('budget') || '—',
+      'Date souhaitée': v('date') || '—',
+      'Projet': v('projet') || '—',
+      _subject: 'Nouvelle demande de devis — ' + v('nom'),
+      _template: 'table',
+      _captcha: 'false',
+      _autoresponse: 'Bonjour ' + v('nom') + ',\n\nJe vous remercie pour votre demande de devis (' + v('type') + '). Je l’ai bien reçue et je l’étudie avec attention. Je reviens vers vous très prochainement, par e-mail ou sur WhatsApp, avec une proposition adaptée à votre projet.\n\nÀ très bientôt,\nDieudonné Gandaho\nMonteur vidéo & Motion designer'
+    };
+    // Aperçu Claude : les envois vers l'extérieur y sont bloqués, on affiche seulement la confirmation
+    var preview = false; try { preview = window.self !== window.top; } catch (err) { preview = true; }
+    if (preview || !/^https?:$/.test(location.protocol)) { status.textContent = ''; notice.hidden = false; form.reset(); return; }
+    submitBtn.disabled = true;
+    status.textContent = 'Envoi en cours…';
+    notice.hidden = true;
+    fetch('https://formsubmit.co/ajax/' + c.email, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || String(d.success) === 'false') throw new Error(d.message || 'Erreur'); }); })
+      .then(function () {
+        status.textContent = '';
+        notice.hidden = false;
+        form.reset();
+        notice.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+      })
+      .catch(function () {
+        status.innerHTML = 'L’envoi n’a pas abouti. Réessayez dans un instant, ou écrivez-moi directement sur <a href="https://wa.me/' + c.whatsappNumero + '" target="_blank" rel="noopener">WhatsApp</a>.';
+      })
+      .then(function () { submitBtn.disabled = false; });
   });
   $$('input, select', form).forEach(function (el) {
     el.addEventListener('input', function () { if (String(el.value).trim()) el.closest('.field') && el.closest('.field').classList.remove('is-invalid'); });
